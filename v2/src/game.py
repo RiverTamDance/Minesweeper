@@ -18,11 +18,21 @@ class Minesweeper:
         self.n=board_dimensions
         self.mine_count=mine_count
         self.revealed = np.full((self.n,self.n), 9, dtype = np.uint8)
+        self.underneath = None
 
 
+    def _create_underneath(self, initial_guess):
+        base = np.zeros((self.n, self.n), dtype = np.int8)
 
-    def _create_underneath(mine_positions, n):
-        base = np.zeros((n,n), dtype = np.int8)
+        mine_positions = random.sample([
+                (a,b) 
+                for a in range(self.n)
+                for b in range(self.n)
+                if (a,b) != initial_guess
+            ],
+            k = self.mine_count
+        )
+
         rows, cols = zip(*mine_positions)
         base[rows, cols] = 1
 
@@ -43,33 +53,40 @@ class Minesweeper:
         return underneath
 
 
-
-    def _reveal(revealed, r, c):
-        if underneath[(r,c)] == -1:
+    def _reveal(self, choice):
+        if self.underneath[choice] == -1:
             print("GAME_OVER")
             return
-        if revealed[(r,c)] != 9:
+        if self.revealed[choice] != 9:
             return
 
         #reveal the tile clicked
-        revealed[(r,c)] = underneath[(r,c)]
-        stack = [(r,c)]
+        self.revealed[choice] = self.underneath[choice]
+        stack = [choice]
 
         #reveal all connected 0 tiles and their neighbours.
         while stack:
             r, c = stack.pop()
-            if underneath[(r,c)] == 0:
-                neighbours = get_neighbours(r,c)
+            if self.underneath[(r,c)] == 0:
+                neighbours = self._get_neighbours(r,c)
                 for neighbour in neighbours:
-                    if revealed[neighbour] == 9:
-                        revealed[neighbour] = underneath[neighbour]
-                        if revealed[neighbour] == 0:
+                    if self.revealed[neighbour] == 9:
+                        self.revealed[neighbour] = self.underneath[neighbour]
+                        if self.revealed[neighbour] == 0:
                             stack.append(neighbour)
-        return revealed
+        return
 
 
-    def _get_neighbours(r, c):
-        rows, cols = n, n
+    def turn(self, choice, show=False):
+        if self.underneath is None:
+            self.underneath = self._create_underneath(choice)
+
+        self._reveal(choice)
+        if show:
+            print(self.revealed)
+
+    def _get_neighbours(self, r, c):
+        rows, cols = self.n, self.n
         return [
             (nr, nc)
             for nr in range(max(0,r-1), min(rows, r+2))
@@ -78,7 +95,10 @@ class Minesweeper:
         ]
 
 if __name__ == "__main__":
-    # play a turn
+    #Leaving this here so that I can test the game directly.
+
+    game = Minesweeper()
+    game.turn((random.choice(range(9)), random.choice(range(9))))
 
     # choice = (random.choice(range(n)), random.choice(range(n)))
     

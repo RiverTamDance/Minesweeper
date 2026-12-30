@@ -3,11 +3,11 @@ import torch.nn as nn
 import torch
 
 class NeuralNetwork(nn.Module):
-    def __init__(self):
+    def __init__(self, board_size):
         super().__init__()
 
-        self.layers == nn.Sequential(
-            nn.Linear(9,9)
+        self.layers = nn.Sequential(
+            nn.Linear(board_size, board_size)
         )
     
     def forward(self, x):

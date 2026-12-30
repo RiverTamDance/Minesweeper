@@ -15,14 +15,14 @@ class CircularBuffer:
     def __len__(self):
         return self.size
 
-    def append(self, element):
+    def push(self, element):
         self.buffer[self.oldest_index] = element
         self.oldest_index += 1
         self.oldest_index %= self.max_len
         # Increment size until it is the size of max_len
         self.size = min(self.size + 1, self.max_len)
 
-    def rsample(self, k):
+    def sample(self, k):
         if k > self.size:
             raise ValueError(f'Sample size {k} is too big for a buffer with {self.size} elements')
         elif self.size == self.max_len:

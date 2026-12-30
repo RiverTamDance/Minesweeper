@@ -1,8 +1,8 @@
 # This is the entry point for the project
-# init
-import agent
-import env
+from agent import Agent
+from env import Environment
 import torch
+import buffer
 
 def main(config):
     params = read(config)
@@ -12,9 +12,17 @@ def main(config):
     torch.set_default_device(device)
     torch.manual_seed(42)
 
-    env = env.Environment()
-    agent = agent.Agent()
 
-    action = agent.act(obs)
-    env.step(action)
-    agent.learn()
+    env = Environment()
+    agent = Agent(...)
+    #TODO: config episode count
+    for episode in range(10_000):
+        state = env.reset()
+        done = False
+        while not done:
+            action = agent.select_action(state, env.action_mask)
+            next_state, reward, terminated, truncated, info = env.step(action)
+            agent.remember(SARS(state, action, reward, next_state))
+            agent.learn()
+            state = next_state
+            done = terminated or truncated
